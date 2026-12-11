@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>이현정 — 2026년 12월 면담 준비 보고서</title>
+<style>
+:root{
+  --navy:#14385C; --navy-deep:#0E2A46; --blue:#1B6BB3; --teal:#0E7D6B; --teal-dark:#0B6A5B;
+  --bg:#F4F7FA; --ink:#2B3A4A; --muted:#7B8794; --line:#E3E9EF;
+  --up:#0E7D6B; --down:#B3401B;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  background:var(--bg);color:var(--ink);padding:32px 16px;line-height:1.6;}
+.wrap{max-width:840px;margin:0 auto;}
+.card{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(20,56,92,.10);
+  padding:36px 40px;margin-bottom:24px;}
+h1{color:var(--navy);font-size:26px;margin-bottom:6px;}
+h2{color:var(--navy);font-size:19px;margin:26px 0 14px;display:flex;align-items:center;gap:10px;}
+h2::before{content:"";flex:none;width:4px;height:18px;background:var(--blue);border-radius:2px;}
+h2:first-child{margin-top:0;}
+h3{color:var(--blue);font-size:14px;margin:20px 0 8px;letter-spacing:.02em;
+  text-transform:none;font-weight:700;position:relative;padding-left:12px;}
+h3::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:3px;
+  border-radius:2px;background:var(--blue);}
+.sym-up{color:var(--up);font-weight:700;}
+.sym-dn{color:var(--down);font-weight:700;}
+.meta{color:var(--muted);font-size:14px;margin-bottom:4px;}
+.backlink{display:inline-block;margin-bottom:18px;color:var(--muted);font-size:14px;text-decoration:none;}
+.backlink:hover{color:var(--navy);}
+table{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:14px;}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:center;}
+th{background:var(--bg);color:var(--navy);font-weight:700;}
+td:first-child, th:first-child{text-align:left;}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 6px;}
+.tbl table{margin:0;}
+@media (max-width:600px){.tbl table{font-size:13px;} .tbl th,.tbl td{padding:6px 8px;}}
+td.al,th.al{text-align:left;} td.ac,th.ac{text-align:center;white-space:nowrap;} td.ar,th.ar{text-align:right;}
+ul{margin:6px 0 6px 20px;}
+li{margin:4px 0;}
+/* 불릿을 동그라미(•) 대신 작은 둥근 사각형으로 — 제목의 세로 액센트 바와 같은 조형 언어로 통일.
+   카드형 두 줄 항목(.li2)은 자체 왼쪽 바가 있으니 제외 */
+.card ul li:not(.li2){list-style:none;position:relative;padding-left:15px;}
+.card ul li:not(.li2)::before{content:"";position:absolute;left:0;top:.62em;
+  width:5px;height:5px;border-radius:1.5px;background:#9DB1C7;}
+p{margin:6px 0;}
+hr{border:none;border-top:1px solid var(--line);margin:18px 0;}
+.badge{display:inline-block;font-size:12px;color:#fff;background:var(--blue);
+  border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle;}
+.badge-week{background:var(--teal);}
+.badge-mentor{background:var(--navy);}
+.case{border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0;background:#FBFCFE;}
+.case-title{font-weight:700;color:var(--navy);margin-bottom:2px;}
+td a, li a{color:var(--blue);text-decoration:none;}
+td a:hover, li a:hover{text-decoration:underline;}
+/* 머리줄+본문 2줄 불릿(케이스 요약): 카드형으로 머리줄을 제목처럼. 카드 전체가 원문 링크 */
+li.li2{list-style:none;margin:0 0 12px -20px;padding:12px 16px;
+  border:1px solid var(--line);border-left:4px solid var(--blue);
+  border-radius:0 10px 10px 0;background:#FBFCFE;
+  position:relative;transition:box-shadow .12s ease, transform .12s ease;}
+li.li2:hover{box-shadow:0 5px 16px rgba(20,56,92,.14);transform:translateY(-1px);}
+/* 주간보고 카드: 청록 계열로 케이스(파랑)와 구분 */
+li.li2-week{border-left-color:var(--teal);background:#F1FAF7;}
+li.li2-week:hover{box-shadow:0 5px 16px rgba(14,125,107,.16);}
+li.li2-week .c-date,li.li2-week .c-name{color:var(--teal-dark,#0b6a5b);}
+li.li2-week .c-meta{color:var(--teal);}
+/* 면담·지도기록 카드: 남색 계열 */
+li.li2-mentor{border-left-color:var(--navy);background:#F6F8FB;}
+li.li2-mentor:hover{box-shadow:0 5px 16px rgba(20,56,92,.18);}
+li.li2-mentor .c-date,li.li2-mentor .c-name{color:var(--navy);}
+li.li2 .li-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;color:var(--navy);font-size:15px;}
+li.li2 .li-head a{font-size:14px;font-weight:700;white-space:nowrap;}
+li.li2 .li-head a::after{content:"";position:absolute;inset:0;}
+li.li2 .c-date{font-size:15px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;}
+li.li2 .c-name{font-size:17px;font-weight:700;color:var(--navy);}
+li.li2 .li-head .badge{margin-left:0;}
+li.li2 .c-meta{margin-left:auto;font-size:14.5px;font-weight:600;color:var(--navy);}
+li.li2 .li-body{display:block;margin-top:6px;color:var(--ink);font-size:14px;}
+.case h2{border-top:none;margin:10px 0 6px;padding-top:0;font-size:14px;color:var(--blue);}
+.empty{color:var(--muted);font-style:italic;}
+.ai{border-left:4px solid var(--teal);background:#F3FAF8;border-radius:0 12px 12px 0;padding:16px 20px;margin-top:10px;}
+.ai ul{margin-left:18px;}
+/* AI 카드는 자체 청록 테두리가 있으니, 안쪽 소제목(h2·h3)의 액센트 바는 빼서 "띠 안에 띠"를 막는다.
+   소제목은 카드 테마(청록)에 맞춰 작게 통일 — AI 섹션 소제목이 ##/### 어느 쪽이어도 동일하게 보이게. */
+.ai h2,.ai h3{padding-left:0;font-size:15px;color:var(--teal-dark);
+  margin:16px 0 8px;letter-spacing:0;border-top:none;}
+.ai h2:first-child,.ai h3:first-child{margin-top:0;}
+.ai h2::before,.ai h3::before{display:none;}
+.ai-note{color:var(--muted);font-size:12px;margin-top:12px;font-style:italic;}
+.resident-list a{display:block;background:#fff;border-radius:14px;padding:20px 24px;
+  margin-bottom:14px;text-decoration:none;color:var(--ink);box-shadow:0 4px 14px rgba(20,56,92,.08);
+  transition:transform .1s ease;}
+.resident-list a:hover{transform:translateY(-2px);}
+.resident-list .name{font-size:19px;font-weight:700;color:var(--navy);}
+.resident-list .sub{font-size:13px;color:var(--muted);margin-top:2px;}
+.resident-list a.dim{opacity:.55;}
+#lock{position:fixed;inset:0;background:var(--navy-deep);display:flex;
+  align-items:center;justify-content:center;z-index:10;}
+#lock .box{background:#fff;border-radius:16px;padding:36px 32px;width:min(320px,90vw);text-align:center;}
+#lock input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:16px;margin:14px 0 10px;}
+#lock button{width:100%;padding:12px;border:none;border-radius:8px;background:var(--blue);
+  color:#fff;font-size:16px;font-weight:700;cursor:pointer;}
+#lock button:hover{background:var(--navy);}
+#lock .err{color:#B3401B;font-size:13px;min-height:18px;}
+#content{display:none;}
+/* 하위 페이지 머리띠 — 메인 입구(index.html)의 남색·아이브로우·파란 룰을 그대로 이어받아
+   "같은 사이트"라는 연속감을 준다. 본문은 아래 밝은 카드로 유지(가독성). */
+.masthead{background:linear-gradient(135deg,var(--navy-deep),var(--navy));
+  color:#fff;border-radius:18px;padding:28px 36px 30px;margin-bottom:24px;
+  box-shadow:0 10px 30px rgba(11,32,54,.28);}
+.masthead .mh-back{display:inline-block;margin-bottom:14px;color:#9FB8D2;
+  font-size:14px;text-decoration:none;}
+.masthead .mh-back:hover{color:#fff;}
+.masthead .mh-eyebrow{color:#7E9BB8;font-size:12px;letter-spacing:3px;margin-bottom:10px;}
+.masthead h1{color:#fff;font-size:26px;line-height:1.3;word-break:keep-all;}
+.masthead h1 .badge{background:rgba(255,255,255,.16);vertical-align:middle;}
+.masthead .mh-rule{width:54px;height:4px;background:#3E7CB8;border-radius:2px;margin:16px 0 0;}
+.masthead .mh-meta{color:#AEC2D6;font-size:14px;margin-top:14px;}
+.masthead .mh-meta a{color:#CFE0EF;}
+/* 페이지 하단 워드마크 — 메인 입구의 아이브로우(자간) 모티프를 본문 끝에서 한 번 더 */
+.pagemark{text-align:center;color:var(--muted);font-size:11.5px;letter-spacing:2.5px;
+  margin:20px 0 6px;}
+.pagemark .dot{color:var(--blue);margin:0 8px;}
+/* 월 이동 내비 — 머리띠와 첫 카드 사이 한 줄. 3칸 그리드라 선택한 달이 항상 정중앙 */
+.month-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  margin:-6px 2px 22px;font-size:14px;}
+.month-nav > *:first-child{justify-self:start;}
+.month-nav > *:last-child{justify-self:end;}
+.month-nav a{color:var(--blue);text-decoration:none;font-weight:600;}
+.month-nav a:hover{text-decoration:underline;}
+.month-nav .mn-cur{color:var(--navy);font-weight:700;font-size:15px;}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="box">
+    <div style="font-weight:700;color:#14385C;font-size:17px;margin-bottom:4px;">면담 준비 보고서</div>
+    <div style="color:#7B8794;font-size:13px;">비밀번호를 입력하세요</div>
+    <form id="lockform">
+      <input id="pw" type="password" autocomplete="off" />
+      <div class="err" id="err"></div>
+      <button type="submit">열기</button>
+    </form>
+  </div>
+</div>
+
+<div id="content" class="wrap">
+
+<div class="masthead">
+<a class="mh-back" href="../index.html">&larr; 전공의 목록</a>
+<div class="mh-eyebrow">JEJU NATIONAL UNIVERSITY HOSPITAL</div>
+<h1>이현정 — 2026년 12월 <span class="badge">4년차</span></h1>
+<div class="mh-rule"></div>
+<div class="mh-meta">본원 · 면담 준비 보고서 · 생성 2026-12-11 04:06</div>
+</div>
+<div class="month-nav"><a href="2026-11.html">&larr; 2026년 11월</a><span class="mn-cur">2026년 12월</span><span></span></div>
+<div class="card">
+<p>대상 기간: 2026-12-01~12-11 현재. 월중 기록이며 이후 취합 때 갱신한다. 건수는 기록 수이며 실제 진료·교육 활동 전체나 고유 수술 건수를 뜻하지 않는다. 누적은 11월 확정본을 이어받았다.</p>
+<p><strong>12월 들어 11일까지 들어온 기록이 없다.</strong> 11월 기록은 한꺼번에 몰아 입력돼 피드백 18건이 비어 있으니, 12월은 수술 당일 입력부터 다시 잡는다.</p>
+<h2>케이스 현황</h2>
+<ul>
+<li>케이스 입력 없음</li>
+</ul>
+<h2>주간보고 현황</h2>
+<ul>
+<li>주간보고 없음</li>
+</ul>
+</div>
+<div class="card">
+<h2>면담 및 지도이력</h2>
+<ul>
+<li>면담 기록 없음</li>
+</ul>
+</div>
+<div class="card">
+<h2>누적 (전 기간)</h2>
+<h3>EPA 도달 현황 (연차 목표 대비)</h3>
+<p>최고 레벨은 전공의가 입력한 참여 수준이다. 지도전문의의 수행 평가와 함께 읽어야 하며, 술기군 전체의 독립 수행 역량을 인증한 값은 아니다.</p>
+<div class="tbl"><table><thead><tr>
+<th class="al">술기군</th>
+<th class="ac">최고 레벨</th>
+<th class="al">근거 케이스</th>
+<th class="al">비고</th>
+</tr></thead><tbody>
+<tr><td class="al">외상 개두</td><td class="ac"><strong>L4</strong> 최소 감독</td><td class="al">08-31 craniotomy &amp; SDH · 10-29 craniectomy &amp; SDH</td><td class="al">08-31 피드백 7항목 모두 잘함. 10-29는 &quot;bleeding point&quot;. 11-23 EDH craniotomy는 L2·피드백 미제출</td></tr>
+<tr><td class="al">Burr hole 혈종 제거</td><td class="ac"><strong>L5</strong> 독립 집도(입력)</td><td class="al">11-04 burr hole trephination &amp; SDH</td><td class="al">피드백 미제출. 공기 유입 예방을 스스로 과제로 적음</td></tr>
+<tr><td class="al">감압 두개절제술</td><td class="ac"><strong>L5</strong> 독립 집도(입력)</td><td class="al">11-22 decompressive craniectomy</td><td class="al">같은 날 extended DC·lobectomy는 L2. 집도 범위와 1·2차 수술 구분 확인 필요, 피드백 미제출</td></tr>
+<tr><td class="al">두개성형·EDH 제거</td><td class="ac"><strong>L5</strong> 독립 집도(입력)</td><td class="al">10-20 cranioplasty</td><td class="al">11-09 cranioplasty는 L2. 10-20 수술 후 출혈 성찰·bleeding point 피드백으로 감독 범위 확인 필요</td></tr>
+<tr><td class="al">동맥류 clipping</td><td class="ac"><strong>L2</strong> 보조</td><td class="al">07-28 · 08-04</td><td class="al">09-08 EPA 미상. 11월 기록 없음</td></tr>
+<tr><td class="al">뇌혈관 중재시술</td><td class="ac"><strong>L2</strong> 보조</td><td class="al">07-31 coil embolization</td><td class="al">11월 6건(11-15~11-26) 모두 L1 관찰. CAS·WEB·stent·balloon 보조 coil 모두 관찰에 머묾</td></tr>
+<tr><td class="al">진단 혈관조영(TFCA)</td><td class="ac">미상</td><td class="al">08-07~10-28 (8건)</td><td class="al">8건 모두 피드백만 있어 직접 수행 범위를 확인할 수 없음. 10-28 &quot;wire navigation&quot;</td></tr>
+<tr><td class="al">척추</td><td class="ac"><strong>L2</strong> 보조</td><td class="al">ACDF · IDEM removal · corpectomy · TLIF · OLIF · ULBD</td><td class="al">11월 5건 모두 L2. 11-12 OLIF 술기 수행 <span class="sym-dn">▼</span>(피드백), 11-19 2건 피드백 보통</td></tr>
+<tr><td class="al">션트 제거·EVD 삽입</td><td class="ac"><strong>L4</strong> 최소 감독</td><td class="al">08-21 VP shunt removal &amp; EVD</td><td class="al">감염 치료 원칙의 이해 부족·환자 안전 관리 보완 필요 자평, 피드백 미제출</td></tr>
+<tr><td class="al">EVD</td><td class="ac"><strong>L5</strong> 독립 집도</td><td class="al">08-21 · 08-23 · 11-14</td><td class="al">11-14 L5 입력에 피드백 7항목 모두 잘함. 11-21 angio suite EVD는 L2</td></tr>
+<tr><td class="al">Tracheostomy</td><td class="ac"><strong>L5</strong> 독립 집도</td><td class="al">08-31 · 10-22 · 11-25</td><td class="al">11-25는 후배 시행을 지도한 기록. 08-31 안전 관리 보완 필요 자평</td></tr>
+<tr><td class="al">VP shunt 삽입·revision</td><td class="ac"><strong>L4</strong> 최소 감독(입력)</td><td class="al">10-10 VP shunt</td><td class="al">10-14 L3, 11-04 revision L2. 세 기록 모두 피드백 없음</td></tr>
+<tr><td class="al">뇌종양 수술 보조</td><td class="ac"><strong>L2</strong> 보조</td><td class="al">10-06 우측 소뇌 · 10-13 craniotomy</td><td class="al">10-06 position failure 피드백. 이후 positioning 변화 확인 기록 없음</td></tr>
+<tr><td class="al">Tumor removal(부위 미상)</td><td class="ac">미상</td><td class="al">08-18 · 09-29</td><td class="al">각각 surgical anatomy 미흡 · surgical procedure 피드백</td></tr>
+<tr><td class="al">뇌혈관 개두·문합술 보조</td><td class="ac"><strong>L2</strong> 보조</td><td class="al">10-09 · 10-11 · 11-22 extended DC · 11-24 EDAS</td><td class="al">관찰·보조한 단계 확인 필요, 피드백 미제출</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>4년차 목표 대비:</strong> 응급 배액·감압 술기(EVD·Burr hole·DC·Tracheostomy)는 L5 입력이 쌓였고, 그중 11-14 EVD만 피드백으로 뒷받침된다. 척추는 L2 보조에 머물고 기구 조작이 두 번 지적됐다. 뇌혈관 중재는 11월에 6건을 봤지만 모두 관찰이다.</li>
+<li>09-14 수술명 미확인 기록은 술기군 평가에서 제외한다.</li>
+</ul>
+<h3>경험 분포 (분과별 누적)</h3>
+<div class="tbl"><table><thead><tr>
+<th class="al">뇌혈관</th>
+<th class="al">척추</th>
+<th class="al">외상</th>
+<th class="al">소아</th>
+<th class="al">기타</th>
+<th class="al">종양</th>
+<th class="al">미상</th>
+<th class="al">합계</th>
+</tr></thead><tbody>
+<tr><td class="al">41</td><td class="al">22</td><td class="al">9</td><td class="al">3</td><td class="al">6</td><td class="al">2</td><td class="al">6</td><td class="al">89</td></tr>
+</tbody></table></div>
+<ul>
+<li>11월까지 89건이며 12월 기록은 아직 없다(12-11 기준). 같은 날·같은 부위 중복 의심 기록은 별도 집계한다.</li>
+<li>누적 자기평가 71건 · 피드백 50건, <strong>자기평가 미제출 18건 · 피드백 미제출 39건</strong>이다. 주간보고 1건 · 지도기록 6건.</li>
+</ul>
+<h3>반복 성장 과제</h3>
+<ul>
+<li><strong>지혈과 수술 후 출혈 예방:</strong> 10-20 cranioplasty·10-29 craniectomy에 &quot;bleeding point&quot; 피드백이 남았고, 11-23 EDH·11-22 DC 자기성찰에서는 지혈 순서와 재료를 구체적으로 적었다. 실제 수행이 바뀌었는지는 피드백이 없어 아직 확인되지 않는다.</li>
+<li><strong>기구·wire 조작:</strong> 8월 TFCA catheter, 9월 device 선택·microwire shaping, 10-07 OLIF 기구, 10-28 &quot;wire navigation&quot;, 11-12 OLIF·나사 기구 조작 미숙(술기 수행 <span class="sym-dn">▼</span>)이 이어졌다. 11-12 자기평가는 술기 수행을 보통으로 적어 지적과 어긋난다.</li>
+<li><strong>뇌혈관 중재시술 해부·device 숙지:</strong> 7월 CAS·paraclinoid coil에서 시작해 11월 중재 6건 중 5건에서 계획·사전 숙지·해부·술기를 보완 필요로 자평했다. 서술은 device 이름·순서까지 구체적으로 늘었지만 참여 수준은 관찰에 머문다.</li>
+<li><strong>독립 참여 기록의 감독 범위:</strong> Burr hole(11-04)·DC(11-22)·VP shunt L4·cranioplasty L5 입력에 피드백이 없다. Tracheostomy L5(11-25)는 후배 지도로 적혀 있어, 직접 수행과 지도 역할을 나눠 확인해야 한다.</li>
+<li><strong>Positioning·수술 준비:</strong> 10-06 &quot;position failure&quot; 이후 바뀐 행동을 확인한 피드백은 아직 없다.</li>
+</ul>
+</div>
+<div class="card">
+<h2>AI 분석 및 제안</h2>
+<div class="ai">
+<h3>읽히는 패턴</h3>
+<ul>
+<li><strong>12월 첫 열흘간 기록이 없다.</strong> 11월에도 25일에 몰아서 입력했던 흐름이라, 월말 일괄 입력이 굳어지고 있다.</li>
+<li><strong>11월 숙제가 그대로 남아 있다.</strong> L5 입력(Burr hole·DC)과 중재 6건의 피드백이 비어 있어 4년차 독립 수행을 확인할 근거가 부족하다.</li>
+</ul>
+<h3>제안</h3>
+<ul>
+<li><strong>이번 주 안에 12월 케이스를 당일 입력하도록 다시 안내하고, 11월 L5 건의 피드백을 집도 교수에게 요청한다.</strong></li>
+<li><strong>중재시술에서 L2로 올릴 단계 하나를 정해 12월 중 직접 맡기고, 그 건은 임종국 교수 피드백까지 받는다.</strong></li>
+</ul>
+</div>
+<div class="ai-note">AI가 케이스·주간보고·지도기록을 근거로 작성한 면담 참고 의견입니다 · 갱신 2026-12-11. 판단은 지도전문의가 합니다.</div>
+</div>
+<div class="pagemark">수련로그.kr<span class="dot">·</span>제주대학교 신경외과 수련 로그북</div>
+</div>
+
+<script>
+const REQUIRED_HASH = "d19e26833ecb921c610d0a5951da2432bb1a0fe4628190ec7d941696eff286df";
+async function sha256(str){
+  const enc = new TextEncoder().encode(str);
+  const buf = await crypto.subtle.digest('SHA-256', enc);
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function reveal(){
+  document.getElementById('lock').style.display='none';
+  document.getElementById('content').style.display='block';
+}
+window.addEventListener('DOMContentLoaded', () => {
+  if (sessionStorage.getItem('mentoring_report_unlocked') === '1') {
+    reveal();
+    return;
+  }
+  const form = document.getElementById('lockform');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pw = document.getElementById('pw').value.normalize('NFC');
+    const h = await sha256(pw);
+    if (h === REQUIRED_HASH) {
+      sessionStorage.setItem('mentoring_report_unlocked', '1');
+      reveal();
+    } else {
+      document.getElementById('err').textContent = '비밀번호가 틀렸습니다.';
+      document.getElementById('pw').value = '';
+    }
+  });
+});
+</script>
+
+</body>
+</html>
