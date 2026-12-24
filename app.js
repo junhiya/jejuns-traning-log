@@ -6,7 +6,7 @@
  *   2. 드나들기  번호, 비밀번호, 저절로 잠그기
  *   3. 쓰는 칸   문항 그리기, 쓰다 만 글, 내기
  *   4. 전공의    내 기록, 쓰기, 고치기
- *   5. 지도전문의 쓴 글, 피드백, 면담, 제출현황, 월간 보고서(면담 가이드), 명단
+ *   5. 지도전문의 쓴 글, 피드백, 면담, 전공의별 현황 카드, 월간 보고서(면담 가이드), 명단
  *   6. 화면 바꾸기
  */
 const APP = (() => {
@@ -581,7 +581,7 @@ const APP = (() => {
     return html`<main class="page w t-side ${cls}">
       <header class="top"><div><a class="back" href="#home">← 로그북 입구</a><h1>${title}</h1>
         <p>${prof(t.name)} · 지도전문의만 볼 수 있습니다<span class="long"> · 10분 안 쓰면 자동 로그아웃</span></p></div>
-        <nav class="tabs">${[['read', '', '로그북'], ['status', '', '제출현황'], ['reports', '', '월간 보고서'], ['people', '전공의 ', '명단']].map(([k, a, n, z]) => html`<a href="#${k}" ${raw(k === cur ? 'aria-current="page"' : '')}>${a && html`<span class="long">${a}</span>`}${n}${z && html`<span class="long">${z}</span>`}</a>`)}
+        <nav class="tabs">${[['read', '', '로그북'], ['reports', '', '월간 보고서'], ['people', '전공의 ', '명단']].map(([k, a, n, z]) => html`<a href="#${k}" ${raw(k === cur ? 'aria-current="page"' : '')}>${a && html`<span class="long">${a}</span>`}${n}${z && html`<span class="long">${z}</span>`}</a>`)}
         <button type="button" data-do="lockT">로그아웃</button></nav></header>
       ${extra}${body}</main>`;
   }
@@ -590,7 +590,7 @@ const APP = (() => {
   function items() {
     const A = S.all;
     const year = x => { const p = A.people.find(q => q.id === x.pid); return x.year || (p && p.year) || ''; };
-    const base = (x, type) => ({ x, type, id: x.id, pid: x.pid, name: x.name, year: year(x), sup: x.sup, out: !!x.out });
+    const base = (x, type) => ({ x, type, id: x.id, pid: x.pid, name: x.name, year: year(x), sup: x.sup, out: !!x.out, m: monthOf(x) });
     const posts = A.posts.map(p => {
       const fb = A.fbs.some(f => f.post === p.id && !f.out);
       const st = p.out ? ['', '뺀 글'] : fb ? ['fb', '피드백 씀'] : p.seen ? ['seen', '확인함'] : ['new', '새 글'];
@@ -603,14 +603,41 @@ const APP = (() => {
   function filtered(list) {
     const f = S.f;
     return list.filter(i => (f.kind === 'out' ? i.out : !i.out) && (!f.kind || f.kind === 'out' || i.group === f.kind) &&
-      (!f.pid || i.pid === f.pid) && (!f.month || i.date.slice(0, 7) === f.month) && (!f.mine || i.group === 'week' || i.sup === who.T.name)); // 주간보고는 늘 보입니다
+      (!f.pid || i.pid === f.pid) && (!f.month || i.m === f.month) && (!f.mine || i.group === 'week' || i.sup === who.T.name)); // 주간보고는 늘 보입니다
   }
   const wide = () => matchMedia('(min-width:1000px)').matches;
+
+  /* 전공의별 현황 카드: 고른 달에 무엇을 냈고 무엇이 아직인지. 이름이나 숫자를 누르면 아래 목록이 그 글만 남습니다 */
+  function roll(f) {
+    const A = S.all, now = today(), m = f.month, on = x => !x.out && (!m || monthOf(x) === m), weeks = [];
+    // 이 달의 주(월요일). 4일이 든 주가 첫 주입니다. 아직 끝나지 않은 주는 재촉하지 않습니다
+    if (m) for (let w = Gate.monday(m + '-04'); plus(w, 3).slice(0, 7) === m && plus(w, 6) < now; w = plus(w, 7)) weeks.push(w);
+    const rows = [...A.people].sort(bySenior).map(p => {
+      const its = x => x.pid === p.id && on(x), posts = A.posts.filter(its), here = !!m && nowIn(p, m), ops = posts.filter(isOp), reps = posts.filter(x => !isOp(x)), talks = A.talks.filter(its);
+      return { p, here, ops, reps, talks, bare: ops.filter(x => !A.fbs.some(q => q.post === x.id && !q.out)).length, late: here ? weeks.filter(w => !reps.some(x => x.date === w)) : [], lone: A.fbs.filter(x => !x.post && its(x)).length, any: posts.length + talks.length + A.fbs.filter(its).length };
+    }).filter(r => r.here || r.any);
+    const lost = A.posts.filter(x => !x.pid && on(x));
+    const num = (r, k, name, n) => html`<button type="button" class="${k}" id="c-${r.p.id}-${k}" data-do="see" data-p="${r.p.id}" data-k="${k}" aria-pressed="${String(f.pid === r.p.id && f.kind === k)}"><b>${n}</b><span>${name}</span></button>`;
+    const todo = r => [r.late.length > 0 && html`<span class="chip3 yet">주간보고 ${r.late.map(dot).join(', ')} 주 아직</span>`,
+      r.here && !r.talks.length && html`<a class="chip3 yet" href="#talk-${r.p.id}">면담 아직 · 쓰기</a>`,
+      r.bare > 0 && html`<span class="chip3">피드백 없음 ${r.bare}</span>`, r.lone > 0 && html`<span class="chip3">피드백만 있음 ${r.lone}</span>`].filter(Boolean);
+    return html`<section class="roll" aria-label="${m ? month(m) : '모든 달'} 전공의별 현황">${rows.map(r => { const left = todo(r); return html`<article class="${f.pid === r.p.id && 'on'}">
+        <h2><button type="button" id="c-${r.p.id}" data-do="see" data-p="${r.p.id}" data-k="" aria-pressed="${String(f.pid === r.p.id && !f.kind)}"><i aria-hidden="true">${r.p.name.slice(0, 1)}</i><span>${r.p.name}<small>${r.p.year}년차</small></span></button></h2>
+        <div class="n3">${num(r, 'op', '수술·시술', r.ops.length)}${num(r, 'week', '주간보고', r.reps.length)}${num(r, 'talk', '면담', r.talks.length)}</div>
+        <footer>${left.length ? left : html`<span class="chip3 ok">빠진 것이 없습니다</span>`}</footer></article>`; })}</section>
+      ${lost.length > 0 && html`<p class="note warn row">이름이 명단과 맞지 않는 글이 ${lost.length}건 있습니다.<a class="txt end" href="#read-${lost[0].id}">열어 보기</a></p>`}`;
+  }
+  DO.see = b => { // 숫자와 목록이 맞도록 '내가 지도한 글만'은 풉니다. 한 번 더 누르면 처음으로 돌아갑니다
+    const { p, k } = b.dataset, same = S.f.pid === p && S.f.kind === k;
+    S.f = same ? { ...firstFilter(), month: S.f.month } : { ...S.f, pid: p, kind: k, mine: false, fresh: false };
+    tab.set('f', S.f); S.n = 30; swap('read'); draw();
+    if (!wide() && !same) $('.bar').scrollIntoView({ block: 'start' }); // 좁은 화면에서는 걸러진 목록이 바로 보이게 내립니다
+  };
   VIEWS.read = id => {
     if (!S.f) S.f = firstFilter();
     const all = items(), f = S.f, base = filtered(all);
     const list = f.fresh ? base.filter(i => i.fresh || i.id === id) : base;
-    const months = [...new Set([today().slice(0, 7), ...all.map(i => i.date.slice(0, 7))])].sort().reverse();
+    const months = [...new Set([today().slice(0, 7), ...all.map(i => i.m)])].sort().reverse();
     const cur = all.find(i => i.id === id) || (wide() ? list[0] : null);
     if (cur && S.modeFor !== cur.id) { S.mode = ''; S.modeFor = cur.id; }
     const opt = (v, t, now) => html`<option value="${v}" ${raw(v === now ? 'selected' : '')}>${t}</option>`;
@@ -629,6 +656,7 @@ const APP = (() => {
         <section class="card pane" id="pane" aria-label="고른 글">${cur ? pane(cur) : html`<p class="none">왼쪽에서 글을 골라 주세요.</p>`}</section>
       </div>`, html`
       <div class="two-btn dowrite"><a class="btn teal" href="#feedback">피드백 쓰기</a><a class="btn teal" href="#talk">면담 기록 쓰기</a></div>
+      ${roll(f)}
       <div class="bar">
         <select id="s-pid" data-f="pid" aria-label="전공의">${opt('', '모든 전공의', f.pid)}${people.map(p => opt(p.id, p.name, f.pid))}</select>
         <select id="s-month" data-f="month" aria-label="달">${opt('', '모든 달', f.month)}${months.map(m => opt(m, month(m), f.month))}</select>
@@ -784,7 +812,7 @@ const APP = (() => {
     return shell('', '면담 기록 쓰기', html`<section class="card sec talkform">${NOID}${talkForm({ pid: S.all.people.some(p => p.id === pid) ? pid : '', sup: who.T.name, date: t, period: `${t.slice(0, 7)} ${half}` })}</section>`);
   };
 
-  /* 제출현황, 월간 보고서, 명단이 같이 쓰는 것: 달 바꾸는 칸, 한 줄 모양 */
+  /* 월간 보고서와 명단이 같이 쓰는 것: 달 바꾸는 칸, 한 줄 모양 */
   const bySenior = (a, b) => b.year - a.year || a.name.localeCompare(b.name, 'ko');
   const monthOf = p => (p.kind === '주간보고' ? plus(p.date, 3) : p.date).slice(0, 7); // 주간보고는 그 주의 목요일이 든 달로 셉니다
   const monthBar = (m, back, next) => html`<div class="mon" role="group" aria-label="달 바꾸기">${back || html`<span aria-hidden="true">←</span>`}<h2 id="monthName">${month(m)}</h2>${next || html`<span aria-hidden="true">→</span>`}</div>`;
@@ -795,41 +823,10 @@ const APP = (() => {
   }
   const dot = s => `${+s.slice(5, 7)}.${+s.slice(8)}`;
 
-  /* 제출현황: 전공의마다 수술·시술, 주간보고, 면담을 세 칸으로 나란히 */
-  VIEWS.status = arg => {
-    const A = S.all, now = today(), m = /^\d{4}-\d{2}$/.test(arg || '') ? arg : now.slice(0, 7);
-    const on = x => !x.out && monthOf(x) === m, latest = (a, b) => b.date.localeCompare(a.date);
-    const weeks = []; // 이 달의 주(월요일). 4일이 든 주가 첫 주이고, 아직 오지 않은 주는 뺍니다
-    for (let w = Gate.monday(m + '-04'); plus(w, 3).slice(0, 7) === m && w <= now; w = plus(w, 7)) weeks.push(w);
-    const rows = [...A.people].sort(bySenior).map(p => {
-      const its = x => x.pid === p.id && on(x), posts = A.posts.filter(its), here = nowIn(p, m);
-      const ops = posts.filter(isOp), reps = posts.filter(x => !isOp(x)), talks = A.talks.filter(its).sort(latest), lone = A.fbs.filter(f => !f.post && its(f));
-      const miss = here ? weeks.filter(w => !reps.some(x => x.date === w)) : [];
-      return { p, here, ops, reps, talks, lone, miss, late: miss.filter(w => plus(w, 6) < now), bare: ops.filter(x => !A.fbs.some(f => f.post === x.id && !f.out)),
-        last: posts.reduce((a, x) => Math.max(a, x.at), 0), any: posts.length + talks.length + lone.length };
-    }).filter(r => r.here || r.any);
-    const sum = k => rows.reduce((n, r) => n + r[k].length, 0), names = (list, f) => list.map(f).join(' · ');
-    const top = (cls, t, n, left) => html`<div class="${cls}"><h3>${t}</h3><b>${n}</b><p>${left ? html`<em>아직</em> ${left}` : '빠진 것이 없습니다'}</p></div>`;
-    const lane = (cls, t, n, list, none) => html`<section class="lane ${cls}"><h3>${t}<span>${n}</span></h3>${list.length ? list : html`<p class="nil">${none}</p>`}</section>`;
-    const card = r => {
-      const ops = [...r.ops.map(x => [x, r.bare.includes(x) ? ['', '피드백 없음'] : ['fb', '피드백 씀']]), ...r.lone.map(x => [x, ['wait', '전공의 글 없음']])].sort((a, b) => latest(a[0], b[0]));
-      const wk = [...r.reps.map(x => ({ date: x.date, x })), ...r.miss.map(date => ({ date }))].sort(latest);
-      return html`<article class="card who3"><header><h2>${r.p.name} <small>${r.p.year}년차</small></h2><p>${r.last ? '마지막으로 낸 날 ' + md(Gate.day(r.last)) : '이달에 낸 글이 아직 없습니다'}</p></header>
-        <div class="lanes">
-          ${lane('op', '수술·시술', r.ops.length + '건', ops.map(([x, tag]) => line('read-' + x.id, dot(x.date), x.title, profs(x.sup), tag)), '이달 기록이 없습니다')}
-          ${lane('week', '주간보고', r.reps.length + '건', wk.map(({ date, x }) => x ? line('read-' + x.id, '', week(date), x.learned || x.cases, ['seen', '냈음']) : line('', '', week(date), '', r.late.includes(date) ? ['wait', '아직'] : ['', '이번 주'])), '이달 보고가 없습니다')}
-          ${lane('talk', '면담', r.talks.length + '번', r.talks.length || !r.here ? r.talks.map(t => line('read-' + t.id, '', md(t.date), `${profs(t.sup)} · ${t.goal ? '목표: ' + t.goal : t.content}`, ['did', '했음'])) : [line('talk-' + r.p.id, '', `${+m.slice(5)}월 면담`, '누르면 면담 기록을 쓸 수 있습니다', ['wait', '아직'])], '이달 면담이 없습니다')}
-        </div></article>`;
-    };
-    const older = [...A.posts, ...A.fbs, ...A.talks].some(x => monthOf(x) < m), lost = A.posts.filter(x => !x.pid && on(x)), noPost = sum('lone'), noFb = sum('bare');
-    return shell('status', '제출현황', html`
-      <div class="tool">${monthBar(m, older && toMonth('status-' + step(m, -1), step(m, -1), '←'), m < now.slice(0, 7) && toMonth('status-' + step(m, 1), step(m, 1), '→'))}<p class="edited">줄을 누르면 쓴 글이 열립니다.</p></div>
-      ${rows.length ? html`<section class="card sum3" aria-label="${month(m)} 모두 더한 것">
-        ${top('op', '수술·시술', sum('ops') + '건', [noPost && `전공의 글 ${noPost}건`, noFb && `피드백 ${noFb}건`].filter(Boolean).join(' · '))}
-        ${top('week', '주간보고', sum('reps') + '건', names(rows.filter(r => r.late.length), r => `${r.p.name} ${r.late.length}주`))}
-        ${top('talk', '면담', sum('talks') + '번', names(rows.filter(r => r.here && !r.talks.length), r => r.p.name))}</section>
-      ${rows.map(card)}` : html`<p class="card none">이달에 수련한 전공의가 없습니다.</p>`}
-      ${lost.length > 0 && html`<section class="card list"><h3 class="cap">이름이 명단과 맞지 않는 글</h3>${lost.map(x => line('read-' + x.id, dot(x.date), isOp(x) ? x.title : '주간보고', x.name, ['wait', '이름 확인']))}</section>`}`);
+  VIEWS.status = arg => { // 옛 제출현황 주소로 오면 로그북을 엽니다
+    if (!S.f) S.f = firstFilter();
+    if (/^\d{4}-\d{2}$/.test(arg || '')) S.f.month = arg;
+    swap('read'); return VIEWS.read();
   };
 
   /* 월간 보고서. 지도전문의에게는 안에 면담 가이드가 함께 보입니다 */
