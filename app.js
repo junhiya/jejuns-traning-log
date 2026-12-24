@@ -45,6 +45,14 @@ const APP = (() => {
   };
   const keep = box('localStorage'), tab = box('sessionStorage'); // 계속 기억, 창을 닫을 때까지만 기억
 
+  /* 페이지를 나갔다 오면 로그아웃입니다. 새로고침일 때만 로그인을 이어 갑니다.
+     다른 사이트에 다녀오기, 뒤로 가기, 닫은 탭 되살리기, 탭 복제는 모두 나갔다 온 것으로 봅니다 */
+  {
+    const nav = performance.getEntriesByType('navigation')[0], left = tab.get('left');
+    if (!(nav && nav.type === 'reload' && left && Date.now() - left < 20000)) ['R', 'T', 'pick', 'f'].forEach(k => tab.set(k, null));
+    tab.set('left', null);
+  }
+
   const D = s => { const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
   const plus = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const today = () => Gate.day(Date.now());
@@ -108,12 +116,13 @@ const APP = (() => {
 
   let last = Date.now();
   ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(x => addEventListener(x, () => { last = Date.now(); }, { passive: true, capture: true }));
-  setInterval(() => {
+  function idle() {
     if (Date.now() - last < 10 * 60000) return;
     let shut = false;
     ['R', 'T'].forEach(r => { if (who[r]) { leave(r, '10분 동안 쓰지 않아 로그아웃했습니다.'); shut = true; } });
     if (shut) draw();
-  }, 15000);
+  }
+  setInterval(idle, 15000);
 
   /* 번호 4자리 */
   function pinView(l) {
@@ -352,7 +361,16 @@ const APP = (() => {
     clearTimeout(draftTimer);
     draftTimer = setTimeout(flush, 250);
   });
-  addEventListener('pagehide', flush);
+  addEventListener('pagehide', e => {
+    flush(); tab.set('left', Date.now());
+    if (e.persisted) app.style.visibility = 'hidden'; // 브라우저가 화면째 넣어 두었다가 뒤로 가기 때 꺼내도 글이 비치지 않게 합니다
+  });
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    tab.set('left', null); S.pick = ''; tab.set('pick', null);
+    ['R', 'T'].forEach(r => { if (who[r]) leave(r); });
+    draw(true); app.style.visibility = '';
+  });
 
   function showErrs(form, errs) {
     $$('.fld.bad', form).forEach(x => x.classList.remove('bad'));
@@ -1034,7 +1052,7 @@ const APP = (() => {
     S.drop = ''; S.pin = null; if (now().view !== 'people') { S.mail = null; S.linkOf = ''; S.erase = ''; }
     draw();
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(10000); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { idle(); freshen(10000); } });
   addEventListener('focus', () => freshen(10000));
   addEventListener('resize', (w => () => { if (w !== wide()) { w = wide(); if (now().view === 'read') draw(); } })(wide()));
 
