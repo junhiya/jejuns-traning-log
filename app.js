@@ -696,32 +696,32 @@ const APP = (() => {
     const head = html`<div><p class="meta">${p.name} · ${i.year}년차 · ${when(p)}</p><h2>${op ? p.title : nth(p.date) + ' 주간보고'}</h2>
       ${op && html`<p class="meta">${[p.kind, p.part, profs(p.sup), EPA[p.epa - 1]].filter(Boolean).join(' · ')}</p>`}
       ${p.src === 'form' && html`<p class="edited">구글폼으로 낸 글입니다.</p>`}</div>`;
-    if (S.mode === 'edit') return html`${head}${editPost(p)}`;
     const mineDone = fbs.some(f => f.sup === who.T.name);
     return html`${head}${outNote}
-      ${!p.pid && html`<div class="note warn"><b>명단에 없는 이름입니다: ${p.name}</b>‘글 고치기’에서 전공의를 골라 주시면 그 사람의 기록으로 들어갑니다.</div>`}
+      ${!p.pid && html`<div class="note warn"><b>명단에 없는 이름입니다: ${p.name}</b>‘이름 바로잡기’에서 전공의를 골라 주시면 그 사람의 기록으로 들어갑니다.</div>`}
       <div class="stack" style="gap:14px">${reading(p)}${shortWas(p)}${editedLine(p)}</div>
       ${op && p.self.some(Boolean) && html`<div><h3 style="color:var(--blue-ink);margin-bottom:4px">자기평가</h3>${evals(p.self)}</div>`}
       ${fbs.map(f => fbBox(f, p))}
       ${S.mode === 'fb' && html`<div class="fbox"><h3>피드백 쓰기</h3><p class="sum">이름, 날짜, 수술명은 이미 채워져 있습니다.</p>${fbForm({ sup: who.T.name, grid: [] }, p)}</div>`}
+      ${S.mode === 'owner' && ownerForm(p)}
       ${removing}
       ${!p.out && !S.mode && html`<div class="row">
         ${op && p.pid && !mineDone && mode('fb', '피드백 쓰기', 'btn teal')}
         <button type="button" class="btn line-teal ${p.seen && 'on'}" data-do="seen" data-v="${p.id}" data-on="${p.seen ? '' : 1}" aria-pressed="${String(!!p.seen)}">${p.seen ? '확인함' : '확인했어요'}</button>
-        ${mode('edit', '글 고치기', 'btn line-blue')}
+        ${(!p.pid || p.src === 'form') && mode('owner', '이름 바로잡기', 'txt teal')}
         ${mode('out', '잘못 들어온 글 빼기', 'txt warn end')}</div>`}`;
   }
-  function editPost(p) {
-    const key = `T.${who.T.name}.edit.${p.id}`, d = draftOf(key), v = d || p, kind = isOp(p) ? v.kind || p.kind : p.kind;
-    const person = { k: 'pid', t: '전공의', y: 'person', must: true }, fields = [person, ...FORMS[kind]];
-    return sheet({
-      role: 'T', kind, fields, draft: key, sups: S.all.sups, verb: '저장',
-      req: q => ({ do: 'edit', post: { ...q, id: p.id, kind, pid: readForm($('form.sheet'), [person]).pid } }),
-      done: saved('고쳤습니다. 처음 낸 글도 남아 있습니다.'),
-      body: html`${draftNote(d, key, true)}${isOp(p) && kindSeg(kind)}${field(person, v, { people: pickable(p.pid) })}${blocks(FORMS[kind], v, { sups: S.all.sups })}`,
-      foot: html`<div class="row"><button class="btn teal">저장</button>${mode('', '그만두기', 'btn')}</div><p class="edited">고쳐도 전공의가 처음 낸 글은 시트에 그대로 남습니다.</p>`
-    });
+  function ownerForm(p) { // 전공의 글은 고치지 않고, 구글폼에서 이름이 잘못 적힌 글의 주인만 바로잡습니다
+    const person = { k: 'pid', t: '전공의', y: 'person', must: true };
+    return html`<div class="fbox"><h3>누구의 글인가요?</h3><p class="sum">글 내용은 바뀌지 않습니다. 붙어 있는 피드백도 함께 옮겨집니다.</p>
+      <div id="ownerPick">${field(person, { pid: p.pid }, { people: pickable(p.pid) })}</div>
+      <div class="row"><button type="button" class="btn teal" data-do="owner" data-v="${p.id}">이름 바로잡기</button>${mode('', '그만두기', 'btn')}</div></div>`;
   }
+  DO.owner = b => {
+    const x = $('#ownerPick input:checked') || $('#ownerPick select');
+    if (!x || !x.value) return toast('전공의를 골라 주세요.');
+    act(b, '저장 중', { do: 'owner', id: b.dataset.v, pid: x.value }, () => { S.mode = ''; draw(); toast('이름을 바로잡았습니다.'); });
+  };
   function paneLone(i, outNote, removing) {
     const f = i.x;
     if (S.mode === 'fix:' + f.id) return html`<h2>피드백 고치기</h2>${fbForm(f, null)}`;

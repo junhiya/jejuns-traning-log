@@ -397,6 +397,7 @@ var Gate = (function () {
           .map(function (t) { return merge(bare('면담', t), extra('talks', t)); })
       };
     }
+    function strayable(r) { return !r.pid || r.src === 'form'; } // 사이트에서 로그인해 쓴 글은 주인이 틀릴 수 없습니다
     function person(p) { return { id: p.id, name: p.name, year: p.year, from: p.from, to: p.to, spans: p.spans || [], goneAt: p.goneAt || 0 }; }
     // 명단에서 지운 사람(goneAt): 명단에는 없고 들어오지도 못합니다. 쓴 글이 있으면 지도전문의 화면에는 그 글과 이름이 남습니다
     function active(id) { var p = find(db.people, id); return p && !p.goneAt ? p : null; }
@@ -546,20 +547,15 @@ var Gate = (function () {
         return r;
       },
       talk: function (who) { return store('talks', '면담', req.talk || {}, who, {}); },
-      edit: function (who) { // 전공의 글 고치기
-        var src = req.post || {}, old = find(db.posts, src.id), kind = src.kind;
-        if (!old || (old.kind === '주간보고') !== (kind === '주간보고') || !FORMS[kind] || kind === '피드백' || kind === '면담') return no('gone');
-        var v = clean(kind, src), p = find(db.people, str(src.pid)) || null;
-        var errs = check(kind, v, today, set.sups);
-        if (errs.length) return no('check', { errs: errs });
-        var long = !req.okLong && findLong(kind, v);
-        if (long) return no('long', long);
-        settle(old.pid);
-        change('posts', old, merge(v, merge({ kind: kind }, p ? { pid: p.id, name: p.name } : {})), who);
-        if (p && p.id !== old.pid) { // 이름을 바로잡으면 붙어 있던 피드백도 함께 옮깁니다
-          db.feedback.forEach(function (f) { if (f.post === old.id) put('feedback', merge(f, { pid: p.id, name: p.name })); });
-        }
-        return after([old.pid || '', p ? p.id : old.pid || '']);
+      // 전공의가 쓴 글의 내용은 지도전문의도 고치지 못합니다. 구글폼에서 이름을 잘못 적은 글의 주인만 바로잡습니다
+      owner: function (who) {
+        var old = find(db.posts, req.id), p = active(str(req.pid)), from = old && old.pid || '';
+        if (!old || !p || !strayable(old)) return no('gone');
+        if (p.id === from) return after([from]);
+        settle(from);
+        change('posts', find(db.posts, old.id), { pid: p.id, name: p.name }, who);
+        db.feedback.forEach(function (f) { if (f.post === old.id) put('feedback', merge(f, { pid: p.id, name: p.name })); }); // 붙어 있던 피드백도 함께 옮깁니다
+        return after([from, p.id]);
       },
       seen: function (who) {
         var p = find(db.posts, req.id);
